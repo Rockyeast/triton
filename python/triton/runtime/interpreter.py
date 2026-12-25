@@ -825,6 +825,10 @@ class InterpreterBuilder:
            (b.dtype.primitive_bitwidth == 8 and b.dtype.is_floating()):
             a_data = _convert_float(a_data, a.dtype, tl.float16, None).view(np.float16)
             b_data = _convert_float(b_data, b.dtype, tl.float16, None).view(np.float16)
+        elif a.dtype.is_bf16():
+            # BF16 operands are stored as uint16 bits. Decode both into the FP32 accumulator type.
+            a_data = self.create_fp_ext(a, tl.float32).data
+            b_data = self.create_fp_ext(b, tl.float32).data
         return TensorHandle(np.matmul(a_data, b_data, dtype=d.data.dtype) + d.data, d.dtype.scalar)
 
     def create_make_range(self, ret_ty, start, stop):

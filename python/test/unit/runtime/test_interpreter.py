@@ -243,6 +243,16 @@ def test_fma_broadcast_and_strides(dtype):
     np.testing.assert_array_equal(result.data, x * y + z)
 
 
+def test_dot_bf16_fp32_accumulator():
+    # Both operands are outside the FP16 range, but their product is exactly -1.
+    a = interpreter.TensorHandle(np.full((16, 16), 0xCF80, dtype=np.uint16), tl.bfloat16)  # -2**32
+    b = interpreter.TensorHandle(np.full((16, 16), 0x2F80, dtype=np.uint16), tl.bfloat16)  # 2**-32
+    acc = interpreter.TensorHandle(np.full((16, 16), 0.5, dtype=np.float32), tl.float32)
+    result = interpreter.InterpreterBuilder().create_dot(a, b, acc, None, None)
+    assert result.data.dtype == np.float32
+    np.testing.assert_array_equal(result.data, -15.5)
+
+
 @pytest.mark.parametrize("compute_type", [tl.bfloat16, tl.float16])
 @pytest.mark.parametrize("signed_scale", [False, True])
 @pytest.mark.parametrize("rhs_scale", [False, True])

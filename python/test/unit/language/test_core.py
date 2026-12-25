@@ -4808,8 +4808,6 @@ def test_dot(M, N, K, num_warps, col_a, col_b, epilogue, input_precision, in_dty
              num_ctas, device):
     bf16_k8 = K == 8 and in_dtype == 'float32' and input_precision in ('bf16x3', 'bf16x6')
     if is_interpreter():
-        if in_dtype == 'bfloat16':
-            pytest.skip("bfloat16 is not supported in the interpreter")
         if input_precision == "bf16x3" or input_precision == "bf16x6":
             pytest.skip(f"input_precision {input_precision} is not supported in the interpreter")
     else:
